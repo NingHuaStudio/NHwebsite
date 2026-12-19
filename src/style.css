@@ -284,6 +284,8 @@ body {
   font-size: clamp(0.9rem, 2vw, 1.05rem);
   white-space: pre-wrap;
   overflow-y: auto;
+  /* 手机上正文内部滚动到此为止，不带动整页的 snap 翻屏 */
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
@@ -538,4 +540,41 @@ body {
   justify-content: center;
   gap: 10px;
   padding: 14px 24px 24px;
+}
+
+/* ---------- 手机端适配（≤720px，与名言墙断点一致）：保持桌面设计，只解决小屏溢出 ---------- */
+@media (max-width: 720px) {
+  .part {
+    padding: 24px 20px;
+  }
+
+  /* 底部标语：收紧字距，防止 nowrap 在窄屏溢出 */
+  .brand-tagline {
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+  }
+
+  /* 子页入口：小屏收拢纵向空间，给正文让位 */
+  .part-links {
+    gap: 32px;
+    margin-top: 24px;
+  }
+
+  /* 底部信息栏：小屏改为自适应高度；空格对齐的表格文字折叠为自然流文本 */
+  .part-bar {
+    height: auto;
+    min-height: 0;
+    padding: 14px 18px;
+    gap: 14px;
+  }
+
+  .part-bar-text {
+    font-size: 0.78rem;
+    line-height: 1.55;
+    white-space: pre-line;
+  }
+
+  .part-bar-logo {
+    width: 36px;
+  }
 }

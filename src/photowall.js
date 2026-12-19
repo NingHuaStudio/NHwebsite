@@ -258,6 +258,55 @@ function render() {
   updateMeta()
 }
 
+// 窄屏（手机）布局标记：与 CSS 断点一致。窄板空间紧张，所有相框都参与避让；
+// 桌面宽板只在越界时修正，保留原有摆放（包括有意的少量重叠）。
+const NARROW_LAYOUT = window.matchMedia('(max-width: 720px)')
+
+// 显示级防护：把相框位置收进板面范围，避免窄屏（手机）上伸出屏幕边缘；
+// 窄屏下所有相框两两避让、自动向下错开，保证内容不被遮挡；墙板高度不够时
+// 允许超出墙板底部（页面可滚动，木纹背景通铺，视觉连续）。
+// 只改显示与内存值，不写回数据库。
+function relayoutFramesInView() {
+  const rect = board.getBoundingClientRect()
+  if (rect.width < 10 || rect.height < 10) return
+  const els = Array.from(board.querySelectorAll('.photo-frame'))
+  const rectOf = (el) => {
+    const r = el.getBoundingClientRect()
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+  }
+  const intersects = (a, b) =>
+    a.left < b.right - 8 && b.left < a.right - 8 && a.top < b.bottom - 8 && b.top < a.bottom - 8
+  const placedRects = new Map()
+  els.forEach((el) => placedRects.set(el, rectOf(el)))
+  for (const el of els) {
+    const photo = photos.find((p) => p.id === el.dataset.id)
+    if (!photo) continue
+    const maxX = Math.max(0, ((rect.width - el.offsetWidth) / rect.width) * 100)
+    const maxY = Math.max(0, ((rect.height - el.offsetHeight) / rect.height) * 100)
+    const x = +clamp(photo.x, 0, maxX).toFixed(2)
+    const y = +clamp(photo.y, 0, maxY).toFixed(2)
+    if (!NARROW_LAYOUT.matches && x === photo.x && y === photo.y) continue // 桌面且在板内：不动
+    photo.x = x
+    photo.y = y
+    el.style.left = `${x}%`
+    el.style.top = `${y}%`
+    // 向下错开直到不与任何已放置的相框重叠
+    for (let guard = 0; guard < els.length + 4; guard++) {
+      const current = rectOf(el)
+      const hit = els.find((other) => other !== el && intersects(current, placedRects.get(other)))
+      if (!hit) break
+      const nextY = +(((placedRects.get(hit).bottom - rect.top + 14) / rect.height) * 100).toFixed(2)
+      if (nextY <= photo.y) break
+      photo.y = nextY
+      el.style.top = `${nextY}%`
+    }
+    placedRects.set(el, rectOf(el))
+  }
+}
+
+// 窗口尺寸变化（含旋转屏幕）时重新收拢位置
+window.addEventListener('resize', relayoutFramesInView)
+
 async function addFiles(fileList) {
   const files = Array.from(fileList).filter((file) => file.type.startsWith('image/'))
   for (const file of files) {
@@ -286,6 +335,7 @@ async function addFiles(fileList) {
     dbPut(photo)
     board.append(createFrame(photo))
     updateMeta()
+    relayoutFramesInView()
   }
 }
 
@@ -348,4 +398,5 @@ if (editing) {
   }
 
   render()
+  relayoutFramesInView()
 })()

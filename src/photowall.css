@@ -215,3 +215,20 @@
   border-bottom: 2px solid rgba(255, 235, 200, 0.9);
   border-radius: 0 0 3px 0;
 }
+
+/* ---------- 手机端适配（≤720px，与名言墙断点一致）：保持桌面样式，只解决小屏溢出 ---------- */
+@media (max-width: 720px) {
+  /* iOS Safari 对 background-attachment: fixed 支持差，小屏改为随页面滚动 */
+  .photo-body {
+    background-attachment: scroll;
+  }
+
+  .photo-body .page-header {
+    padding-top: 14px;
+  }
+
+  /* 相框宽度不超过板面，避免窄屏上横向溢出 */
+  .photo-frame {
+    max-width: calc(100% - 4px);
+  }
+}

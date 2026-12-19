@@ -289,3 +289,24 @@
   background: rgba(60, 46, 8, 0.12);
   color: #8c1f1f;
 }
+
+/* ---------- 手机端适配（≤720px）：保持桌面样式，只解决小屏溢出 ---------- */
+@media (max-width: 720px) {
+  /* iOS Safari 对 background-attachment: fixed 支持差，小屏改为随页面滚动 */
+  .mingyan-body {
+    background-attachment: scroll;
+  }
+
+  .wall-header {
+    padding-top: 14px;
+  }
+
+  /* 便利贴微缩一档，减少窄屏上的相互遮挡 */
+  .sticky-note {
+    width: clamp(160px, 46vw, 220px);
+  }
+
+  .sticky-text {
+    font-size: 1rem;
+  }
+}

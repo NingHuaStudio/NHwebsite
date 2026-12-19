@@ -102,7 +102,10 @@ function updateGloss() {
   for (const stop of glossDarkStops) stop.setAttribute('stop-color', darkColor)
 }
 
-if (hero && glow && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+// 光晕跟随与 3D 倾斜只在有精确指针（鼠标）的设备上启用；触屏上保持静态光效
+const HAS_FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+if (hero && glow && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && HAS_FINE_POINTER) {
   const TAU = 0.18 // 缓动时间常数（秒），越大跟随延迟越明显
   let curX = hero.clientWidth * 0.5
   let curY = 0
@@ -153,7 +156,7 @@ if (hero && glow && !window.matchMedia('(prefers-reduced-motion: reduce)').match
 // Logo + 艺术字整体：随鼠标小幅度位移 + 3D 倾斜（立体空间效果）
 const tiltTarget = document.querySelector('.hero-brand')
 
-if (tiltTarget && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (tiltTarget && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && HAS_FINE_POINTER) {
   const TILT_TAU = 0.12 // 缓动时间常数（秒），数值越大跟随越慢
   const TILT_MOVE = 12 // 整体最大位移（px）
   const TILT_ANGLE = 8 // 整体最大倾斜角度（deg）
